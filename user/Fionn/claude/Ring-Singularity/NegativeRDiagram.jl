@@ -402,22 +402,22 @@ end
 # ---------------- Run ----------------
 
 # 1. Which (l, q) rebound, which go through. Instant
-PlotConstantsMap(1.968)
+# PlotConstantsMap(1.968)
 
 # 2. Where those rays sit on the image plane. n = 150 is 22,500 rays
-PlotEndpointMap(1.968, 60; n = 150)
-PlotEndpointMap(1.968, 5; n = 150)
+PlotEndpointMap(1.2, 60; n = 300)
+PlotEndpointMap(1.2, 80, n = 300)
 
 # 3. Single rays at ϑ = 60°. The expected fates are from q = β² + cos²ϑ (α² - a²) worked by hand,
 #    so go by what each call prints
-RenderNegativeRTrace(1.968, 60, 0.0, 0.75) # q just below zero: should rebound
-RenderNegativeRTrace(1.968, 60, 0.0, 0.3)  # q well below zero: should go through
-RenderNegativeRTrace(1.968, 60, 0.0, 1.2)  # q above zero: should turn at r > 0
+#RenderNegativeRTrace(1.968, 60, 0.0, 0.75) # q just below zero: should rebound
+#RenderNegativeRTrace(1.968, 60, 0.0, 0.3)  # q well below zero: should go through
+#RenderNegativeRTrace(1.968, 60, 0.0, 1.2)  # q above zero: should turn at r > 0
 
 # The ray from the old version of this script: straight down the spin axis.
 # Here l ≈ 0 and q ≈ -a², so k ≈ 0 and R ≈ (r² + a²)², which is why it showed no turning point
-v = SVector(0.0, -1.0, eps(), 0.0)
-x = SVector(0.0, 3.0, deg2rad(1), 0.0)
-RenderNegativeRTrace(1.968, x, v; name = "on_axis")
+#v = SVector(0.0, -1.0, eps(), 0.0)
+#x = SVector(0.0, 3.0, deg2rad(1), 0.0)
+#RenderNegativeRTrace(1.968, x, v; name = "on_axis")
 
 # TODO: put the endpoint condition as a pointfunction on rendergeodesics. 

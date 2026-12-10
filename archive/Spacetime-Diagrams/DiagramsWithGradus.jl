@@ -100,7 +100,7 @@ function RenderTrace(spin, x, direction ; λ_max = 25.0, rmax = 6, tmax = 15, ex
     legend=false,
     )
 
-    #plot!(pot_plot, rs, R.(rs))
+    plot!(pot_plot, rs, R.(rs))
     
     combined = plot(p, paths; layout=(1, 2), size=(1800, 600), dpi = 800)
     display(combined)

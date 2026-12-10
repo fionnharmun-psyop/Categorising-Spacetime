@@ -12,3 +12,4 @@ function UnitChange(g, F)
     normalised_flux = g .^2 .* F ./ maximum(g .^2 .* F)
     return observed_energy, normalised_flux
 end
+
