@@ -2,7 +2,7 @@
 
 **Project:** `Categorising-Spacetime` (Joint Honours Physics & Philosophy MSci Thesis)  
 **Ray-Tracing Engine:** `Gradus.jl` v0.4.32  
-**Primary Literature Baseline:** Mummery & Ingram (2024, *MNRAS* 528, 2015; arXiv:2401.10565), Baker & Young (2025; arXiv:2510.15049), EHT Collaboration Papers I, V & VI (2019, *ApJL* 875), Gralla, Holz & Wald (2019, *PRD* 100, 024018), Younsi, Wu & Fuerst (2012, *A&A* 545, A13), Carter (1968, *Phys. Rev.* 174, 1559), Calvani et al. (1978, *GRG* 9, 155), Stuchlík (1980, *BAICz* 31, 129), Joshi (2007).
+**Primary Literature Baseline:** Mummery & Ingram (2024, *MNRAS* 528, 2015; arXiv:2401.10565), Baker & Young (2025; arXiv:2510.15049), Baker (2025, PhD Thesis, Univ. of Bristol), EHT Collaboration Papers I, V & VI (2019, *ApJL* 875), Gralla, Holz & Wald (2019, *PRD* 100, 024018), Gold et al. (2020, *ApJ* 897, 148), Younsi, Wu & Fuerst (2012, *A&A* 545, A13), Yuan & Narayan (2014, *ARA&A* 52, 529; arXiv:1401.0586), Abramowicz & Fragile (2013, *LRR* 16, 1; arXiv:1104.5499), Narayan & Yi (1995, *ApJ* 444, 231), Carter (1968, *Phys. Rev.* 174, 1559), Calvani et al. (1978, *GRG* 9, 155), Stuchlík (1980, *BAICz* 31, 129), Joshi (2007).
 
 ---
 
@@ -10,6 +10,8 @@
 
 ### 1.1 Scientific & Philosophical Framing
 The Weak Cosmic Censorship Conjecture (Penrose 1969) posits that gravitational singularities formed in realistic gravitational collapse remain concealed behind an event horizon, preserving global determinism outside the horizon. Standard astrophysical black-hole models enforce this conjecture by restricting the dimensionless Kerr spin parameter to $|a| \le M$. Mummery & Ingram (2024) extended relativistic X-ray $\text{Fe K}\alpha$ iron-line modelling into the super-extremal naked-singularity regime ($|a| > M$), demonstrating that while **thermal continuum fitting** suffers an exact Innermost Stable Circular Orbit (ISCO) degeneracy between black holes and naked singularities (e.g. $a = 0.998$ and $a = 1.968$ both share $r_{\text{ISCO}} \approx 1.237\,r_g$), **iron-line spectroscopy breaks this degeneracy** through anomalous "triple-peaked" and "inverted" emission lines.
+
+Baker (2025, Ch. 5 "Beyond the Kerr spacetime") reaches a complementary conclusion for perturbed metrics (Johannsen–Psaltis): under fixed power-law emissivities, deformed-metric $\text{Fe K}\alpha$ lines are completely degenerate with ISCO-matched Kerr black holes, and even self-consistent lamppost profiles yield differences nearly imperceptible to current X-ray instruments. Baker explicitly excludes naked-singularity solutions for simplicity and singles out **photon rings** as the cleanest purely geometric electromagnetic test of spacetime—directly motivating this thesis's extension into Kerr naked singularities ($|a| > M$) and its multi-messenger comparison with EHT/VLBI imaging.
 
 This thesis uses `Gradus.jl` (Baker & Young 2025) to conduct a **multi-messenger test of Cosmic Censorship**, comparing **two independent astrophysical channels** probing the exact same superspinning Kerr spacetime alongside the philosophical question of *observational underdetermination*:
 
@@ -22,6 +24,7 @@ This thesis uses `Gradus.jl` (Baker & Young 2025) to conduct a **multi-messenger
 - **Image-Plane Mapping & Strong-Field Ray Anatomy:** [WhereProfile.jl](Superspinning-Heatmaps/WhereProfile.jl), [RealFluxEnergyRadiusMap.jl](Superspinning-Heatmaps/RealFluxEnergyRadiusMap.jl), and [MapRayPathTracing.jl](Superspinning-Heatmaps/MapRayPathTracing.jl) identify the spatial origin of the anomalous peaks, separating the **direct disc**, the upper-hemisphere repulsive-turnaround **central island**, and the sub-ISCO **underside-hitting crescent**.
 - **Negative-$r$ Analytical & Numerical Exploration:** [NegativeRDiagram.jl](Fionn/Claude/Ring-Singularity/NegativeRDiagram.jl) extends `PolarChart` into $r < 0$, verifying against Carter's potentials $R(r)$ and $\Theta(\theta)$ how $q < 0$ rays split into through-going ($r \to -\infty$) and rebounding ($r_{\text{turn}} < 0$) families.
 - **Initial Coronal, Reverberation, & Non-Kerr Prototypes:** [BeyondPowerLaw.jl](Line-Profiles/BeyondPowerLaw.jl), [SkyProjection.jl](Skies/SkyProjection.jl), [Fergus' code.jl](Max's%20Bingus/Fergus'%20code.jl), [Luminet.jl](Fionn/Claude/Presentation-Titlecard/More%20Luminet%20Plots/Luminet.jl), and [ChargedBlackhole.jl](Charged-Blackholes/ChargedBlackhole.jl).
+- **Optically Thin Covariant GRRT Prototype:** [CovariantRadiativeTransfer.jl](scripts/radiative-transfer/CovariantRadiativeTransfer.jl) implements `OpticallyThinDisc` (`is_finite_disc = false`) with a 3D covariantly normalized circular 4-velocity and ZAMO fallback, verified with zero NaNs/Infs across $a \in \{0.0, 0.998, 1.05, 1.2, 1.968\}$.
 
 ---
 
@@ -59,6 +62,8 @@ In [WhereProfile.jl](Superspinning-Heatmaps/WhereProfile.jl), `RenderDisc` uses 
 - **Known Package Bugs to Work Around Locally:**
   - `Gradus.vector_average` for `CoronaGridValues` constructs a 5-element vector for a 6-field struct (patched in [SkyProjection.jl](Skies/SkyProjection.jl)).
   - `Gradus.MorrisThorneWormhole` (`src/metrics/morris-thorne-ad.jl` line 10) has `ϕϕ = (b^2 + l^2) * sin(θ)` instead of `sin(θ)^2`. Any wormhole control requires a corrected custom `AbstractStaticAxisSymmetric` struct.
+  - `Gradus._radiative_transfer_integration_parameters` (`src/tracing/radiative-transfer-problem.jl:45`) calls `map(!is_finite_disc, geometry)`, throwing `MethodError: no method matching length(...)` for any single `AbstractAccretionGeometry` (and wrapping in `CompositeGeometry` hits a `BoundsError` at index `[-1]` inside `_composite_affect!` in `src/geometry/bootstrap.jl:104`).
+  - `Gradus._radiative_transfer_condition` (`src/tracing/radiative-transfer-problem.jl:112–119`) flips the sign of `distance_to_disc` when toggling `within_geometry[i]`, causing infinite `ContinuousCallback` chattering (`MaxIters`) at finite thick-disc surfaces (and missed grazing exits leave `within_geometry = true` in vacuum).
 
 ---
 
@@ -84,38 +89,62 @@ A compact tablebase of **12–16 cached planes** spans the key physical regimes:
 ## 4. Pillar 2 (Core — Main New Focus): Optically Thin Covariant Radiative Transfer & Synthetic EHT Imaging
 
 ### 4.1 Physical Motivation: From X-Ray Thin Discs to Sub-mm EHT Imaging
-While X-ray reflection probes an **optically thick, geometrically thin** disc where every geodesic terminates on its first equatorial hit, Event Horizon Telescope (EHT) targets—M87\* and Sgr A\* at $230\text{ GHz}$ ($1.3\text{ mm}$)—are low-luminosity **Radiatively Inefficient Accretion Flows (RIAFs / ADAFs)**. At $230\text{ GHz}$, the synchrotron-emitting plasma is **optically thin ($\tau \ll 1$)** and geometrically thick ($H/R \sim 0.1\text{--}0.3$).
+While X-ray reflection probes a cool, **optically thick, geometrically thin** Shakura–Sunyaev disc ($H/R \ll 1$) where radiative cooling keeps vertical pressure low and every geodesic terminates on its first equatorial hit, Event Horizon Telescope (EHT) targets—M87\* and Sgr A\* at $230\text{ GHz}$ ($1.3\text{ mm}$)—are low-luminosity ($\dot{M} \ll \dot{M}_{\text{Edd}}$) **Hot Accretion Flows / Radiatively Inefficient Accretion Flows (ADAFs / RIAFs)**. Because the low-density plasma is **optically thin ($\tau \ll 1$)** and cannot radiate heat efficiently, viscous energy is advected inward at near-virial ion temperatures ($T_i \sim 10^9\text{--}10^{11}\text{ K}$), inflating the flow via thermal pressure to $H/R \approx c_s / v_K \sim 0.3\text{--}1$ (Yuan & Narayan 2014; Abramowicz & Fragile 2013). Analytic ADAF solutions are quasi-spherical with a low-density polar funnel (Narayan & Yi 1995), while magnetized GRMHD models of M87\* and Sgr A\* form moderately thick to thick tori ($H/R \approx 0.2\text{--}0.5$) with evacuated magnetized polar funnels (EHT Paper V 2019).
 
 Because rays pass straight through the plasma without stopping, intensity accumulates along the entire curved geodesic, naturally capturing **higher-order lensed sub-rings**:
 - $n = 0$: direct emission from a single pass through the torus;
 - $n = 1$: photons deflected by $\sim \pi$ that pass through the emitting plasma a second time (forming the razor-sharp bright **photon ring** around a black hole shadow);
 - $n \ge 2$ & superspinning strong-field paths: around a Kerr naked singularity ($|a| > M$), **there is no closed event-horizon shadow**—the critical photon-sphere curve breaks open, exposing strong-field repulsive-turnaround rays and (if the $r = 0$ throat is transparent) $r < 0$ rebounding rays passing back through the torus!
 
-Integrating the **covariant radiative transfer equation** (Fuerst & Wu 2004; Younsi, Wu & Fuerst 2012) tracks the Lorentz-invariant specific intensity $\mathcal{I} = I_\nu / \nu^3$ along affine parameter $\lambda$:
+Integrating the **covariant radiative transfer equation** (Fuerst & Wu 2004; Younsi, Wu & Fuerst 2012; Baker 2025 §2.3.3) tracks the Lorentz-invariant specific intensity $\mathcal{I} = I_\nu / \nu^3$ along affine parameter $\lambda$. Using the projection tensor $P^{\mu\nu} = g^{\mu\nu} + u^\mu u^\nu$ orthogonal to the plasma 4-velocity $u^\mu$, the proper path-length increment for null geodesics ($k_\mu k^\mu = 0$) is $ds/d\lambda = -\sqrt{k_\mu k^\mu + (k_\mu u^\mu)^2} = -k_\mu u^\mu$, yielding:
 $$\frac{d\mathcal{I}}{d\lambda} = \left(-k_\mu u^\mu\right)\left(-\alpha_\nu \mathcal{I} + \frac{j_\nu}{\nu^3}\right),$$
-where $u^\mu$ is the plasma 4-velocity, $k^\mu$ is the photon 4-momentum, $\nu / \nu_0 = -k_\mu u^\mu = 1/g$ is the local frequency shift, $j_\nu$ is the rest-frame synchrotron emissivity, and $\alpha_\nu$ is the absorption coefficient.
+where $k^\mu$ is the photon 4-momentum, $\nu = \nu_0 / g = \nu_0(-k_\mu u^\mu)$ is the local rest-frame frequency, $j_\nu$ is the rest-frame synchrotron emissivity, and $\alpha_\nu$ is the absorption coefficient.
 
 ### 4.2 Implementing Optically Thin Radiative Transfer in `Gradus.jl`: Four Essential Gotchas
 `Gradus.jl` natively integrates the equation above via `trace = Gradus.TraceRadiativeTransfer(I₀ = 0.0)` and reads the accumulated intensity from `gp.aux[1]` (`src/tracing/radiative-transfer-problem.jl`). However, four implementation details in `Gradus.jl` v0.4.32 must be handled explicitly for superspinning EHT modelling:
 
 | Gotcha | Exact Location in `Gradus.jl` v0.4.32 | Why It Breaks Naive Setups | Clean Solution |
 | :--- | :--- | :--- | :--- |
-| **1. `ThinDisc` terminates rays instead of integrating** | `src/geometry/discs/thin-disc.jl` L16; `src/tracing/radiative-transfer-problem.jl` L108 | `ThinDisc` is tagged `OpticallyThin()`, which tells `TraceRadiativeTransfer` to *stop* integration on intersection instead of integrating through a 3D volume. | Define a custom `struct OpticallyThinTorus{T} <: AbstractAccretionDisc{T}` with `Gradus.is_finite_disc(::Type{<:OpticallyThinTorus}) = false` (mirroring the `HotSpot` example in `docs/src/examples.md`). `within_geometry` stays `true` everywhere with zero surface-crossing callback glitches, and `fluid_absorption_emission` smoothly returns `0.0` outside the emitting region. |
-| **2. Default `fluid_velocity` fails inside $r_{\text{ISCO}}$ and at $r \le 0$** | `src/tracing/radiative-transfer-problem.jl` L13–20; `src/orbits/circular-orbits.jl` L126 | For $r \le r_{\text{ISCO}}$, `Gradus` calls `CircularOrbits.plunging_fourvelocity(m, r)` (only valid right at the ISCO), which returns `NaN` inside the photon sphere or at $r \le 0$. | Override `Gradus.fluid_velocity(m, d::OpticallyThinTorus, x, r_isco, λ)`: use `CircularOrbits.fourvelocity(m, r)` for $r > r_{\text{ISCO}}$ (or sub-Keplerian/infalling ADAF velocities) and a safe timelike fallback (e.g. `Gradus.SourceVelocities.stationary(m, x)` or clamped at $r_{\text{ISCO}}$) where $j_\nu = 0$. |
+| **1. `ThinDisc` / finite-disc callbacks break or stall `TraceRadiativeTransfer`** | `src/geometry/discs/thin-disc.jl` L16; `src/tracing/radiative-transfer-problem.jl` L45, L108–119 | `ThinDisc` terminates rays on intersection; finite thick discs hit a `MethodError` on single geometries and infinite `ContinuousCallback` chattering (`MaxIters`) at surfaces. | Define `struct OpticallyThinDisc{T,E} <: AbstractAccretionDisc{T}` with `Gradus.is_finite_disc(::Type{<:OpticallyThinDisc}) = false` (matching Baker 2025 `chpt-2.test-radiative-transfer.jl`) and add the single-geometry override for `Gradus._radiative_transfer_integration_parameters`. `within_geometry` stays `true` everywhere with zero surface-callback glitches, and `emissivity_coefficient` returns `0.0` outside the emitting region. |
+| **2. Default `fluid_velocity` fails inside $r_{\text{ISCO}}$, off-equator, and at $r \le 0$** | `src/tracing/radiative-transfer-problem.jl` L13–20; `src/orbits/circular-orbits.jl` L126 | For $r \le r_{\text{ISCO}}$, `Gradus` calls `CircularOrbits.plunging_fourvelocity(m, r)`, returning `NaN` inside the photon sphere or at $r \le 0$; off the equator, equatorial $\Omega(\rho)$ is not normalized against the 3D metric and can become superluminal at small $r_{\text{ISCO}}$. | Evaluate circular $u^\mu = u^t(1,0,0,\Omega)$ against `Gradus.metric_components(m, SVector(r, θ))` so $u^t = [-(g_{tt} + 2g_{t\phi}\Omega + g_{\phi\phi}\Omega^2)]^{-1/2}$ is timelike iff `norm_sq > 0`. Whenever $\rho < r_{\text{in}}$ or `norm_sq <= 0`, fall back to the locally non-rotating **ZAMO** frame ($\Omega_{\text{ZAMO}} = -g_{t\phi}/g_{\phi\phi}$, guaranteed timelike since $-(g_{tt} - g_{t\phi}^2/g_{\phi\phi}) = \Sigma\Delta/A > 0$ for $r > r_+$ or $r > 0$ when $a > M$). |
 | **3. Nonzero absorption ($\alpha_\nu > 0$) has inverted attenuation direction** | `src/tracing/radiative-transfer-problem.jl` L10 | `Gradus` integrates *backwards* from observer ($\lambda = 0$) to source, so integrating `-aν * I` forward in $\lambda$ attenuates foreground plasma by background plasma! | In the **optically thin limit ($\alpha_\nu = 0$)**, $\mathcal{I} = \int (j_\nu / \nu^3)\,ds$ is completely order-independent and **100% exact**. If finite optical depth ($\tau \sim 1$) is added later, track optical depth $\tau(\lambda)$ in a 10-state custom `AbstractTrace` ($d\tau/d\lambda = \alpha_\nu\,ds/d\lambda$, $d\mathcal{I}/d\lambda = e^{-\tau}(j_\nu/\nu^3)\,ds/d\lambda$). |
 | **4. The $r = 0$ chart controls whether the EHT image has a central "fake shadow"** | [common.jl](common.jl) L5–8; `src/tracing/charts.jl` L51–58 | `inner_radius = 4eps` absorbs all $q < 0$ rays at $r = 0$, painting a dark central shadow even when no horizon exists. | Run every superspinning EHT render under **both** `PolarChart(4eps, r_max)` (absorbing core) and `PolarChart(-r_escape, r_max)` + $\Sigma < \delta_{\text{ring}}$ guard (transparent $r < 0$ throat, where rebounding rays pass back through the torus a second time). |
 
 ### 4.3 Semi-Analytic $230\text{ GHz}$ Optically Thin Emissivity Model
 Following standard semi-analytic EHT test models (Gralla, Holz & Wald 2019; Narayan et al. 2019; Vincent et al. 2021), define a smooth 3D synchrotron emissivity in the fluid rest frame:
-$$j_\nu(r, \theta, \nu) = j_0 \, f_{\text{rad}}(r) \, \exp\!\left(-\frac{z^2}{2 H(r)^2}\right) \left(\frac{\nu}{\nu_0}\right)^{-\alpha_{\text{spec}}}, \qquad z = r\cos\theta, \quad H(r) = \left(\frac{H}{R}\right) r,$$
+$$j_\nu(r, \theta, \nu) = j_0 \, f_{\text{rad}}(\rho) \, \exp\!\left(-\frac{z^2}{2 H(\rho)^2}\right) \left(\frac{\nu}{\nu_0}\right)^{-\alpha_{\text{spec}}}, \qquad z = r\cos\theta, \quad H(\rho) = \left(\frac{H}{R}\right) \rho,$$
 with $\alpha_\nu = 0$ (optically thin):
-- **Vertical scale height:** $H/R \in \{0.05, 0.2\}$ (testing geometrically thin vs. thick RIAF tori).
-- **Radial profile $f_{\text{rad}}(r)$:** Test at least two physical prescriptions to check robustness against astrophysical modelling choices:
-  1. **ISCO-truncated power law:** $f_{\text{rad}}(r) = (r / r_{\text{ISCO}})^{-p}$ for $r \ge r_{\text{ISCO}}$ (with smooth inner taper and $p \approx 2\text{--}3$, zero for $r < r_{\text{ISCO}}$);
-  2. **Smoothly peaking / infalling RIAF profile** (e.g. $f_{\text{rad}}(r) = [1 + (r / r_0)^2]^{-1}$ or peaked near $r_{\text{ISCO}}$) extending slightly inward to test sensitivity to inner-edge plasma.
+- **Vertical scale height:** $H/R \in \{0.05\text{--}0.1,\; 0.2\text{--}0.4\}$ (geometrically slim test limit to isolate higher-order photon rings cleanly vs. realistic RIAF/GRMHD thick tori).
+- **Radial profile $f_{\text{rad}}(\rho)$:** Test at least two physical prescriptions to check robustness against astrophysical modelling choices:
+  1. **ISCO-truncated power law:** $f_{\text{rad}}(\rho) = (\rho / r_{\text{ISCO}})^{-p}$ for $\rho \ge r_{\text{ISCO}}$ (with $p \approx 2\text{--}3$, zero for $\rho < r_{\text{ISCO}}$);
+  2. **Smoothly peaking / infalling RIAF profile** (e.g. $f_{\text{rad}}(\rho) = [1 + (\rho / r_0)^2]^{-1}$ or peaked near $r_{\text{ISCO}}$) extending slightly inward to test sensitivity to inner-edge plasma.
 - **Spectral index $\alpha_{\text{spec}} \approx 0.5\text{--}1.0$** (typical optically thin $230\text{ GHz}$ synchrotron): because `Gradus` divides $j_\nu$ by $\nu^3$, the observed specific intensity automatically scales with relativistic Doppler beaming as $I_{\nu_0} \propto g^{3 + \alpha_{\text{spec}}}$.
+- **Dynamic Range & Display vs. Physical Pipeline:** Steep radial power laws ($p \approx 2\text{--}3$) plus $g^{3 + \alpha_{\text{spec}}}$ Doppler beaming produce $>10^2\text{--}10^3$ intensity contrast at small $r_{\text{ISCO}}$; use $\sqrt{I/I_{\max}}$ or $\log_{10}(I/I_{\max})$ for visual inspection while keeping **linear** $I(\alpha, \beta)$ for PSF convolution and FFT visibility computation.
+- **Coronal `AbstractEmissivityProfile` Hook:** `Gradus.jl`'s 1D coronal profiles (`LampPostModel`, `RingCorona`) can be plugged directly into the radial factor $f_{\text{rad}}(\rho)$ via `emissivity_at(prof, ρ)` if desired.
 
-### 4.4 Simulating EHT Observational Properties (From Raw GRRT to Synthetic VLBI)
+### 4.4 Gold et al. (2020) Analytic GRRT Benchmark Model (EHT Code Verification)
+To benchmark `Gradus.jl`'s covariant radiative transfer against the EHT Collaboration's standard GRRT comparison suite (Gold et al. 2020, §3.2; Baker 2025, §2.3.3), [CovariantRadiativeTransfer.jl](scripts/radiative-transfer/CovariantRadiativeTransfer.jl) implements the 4-parameter `AnalyticDiscTest(A, α, h, l₀)` model:
+
+1. **3D Number Density (Eq. 5):**
+   $$n(r, \theta) = n_0 \exp\!\left[-\frac{1}{2}\left(\left(\frac{r}{10}\right)^2 + (h\cos\theta)^2\right)\right],$$
+   where $h = 0$ is a spherical cloud and larger $h$ flattens the distribution into a torus or thin equatorial disc.
+2. **Fluid Specific Angular Momentum & Covariant 4-Velocity (Eqs. 6–8):**
+   $$l(R) = \frac{l_0}{1 + R}\,R^{1+q}, \qquad R = r\sin\theta, \quad q = 0.5,$$
+   where $l_0$ sets rotation strength ($0$ = static, $1$ = rotating). The covariantly normalized 4-velocity $u^\mu = g^{\mu\nu} u_\nu$ ($u_\mu u^\mu = -1$) is constructed directly from the inverse metric $g^{\mu\nu}(r, \theta)$ via
+   $$u_\mu = (-A_{\text{norm}},\, 0,\, 0,\, A_{\text{norm}}\,l), \qquad A_{\text{norm}} = \left[-\left(g^{tt} - 2g^{t\phi}l + g^{\phi\phi}l^2\right)\right]^{-1/2}.$$
+3. **Rest-Frame Emissivity & Absorptivity (Eqs. 9, 11):**
+   $$j_\nu = C\,n\left(\frac{\nu}{\nu_p}\right)^{-\alpha}, \qquad \alpha_\nu = A\,C\,n\left(\frac{\nu}{\nu_p}\right)^{-(\beta + \alpha)}, \qquad \beta = 2.5,$$
+   with $C = 6.2104 \times 10^{-6}$, $n_0 = \nu_p = 1$, and $A_{\text{fudge}} = 0.289$ matching Baker's Jansky flux normalisation. Each rendered image is normalised by its total integrated flux $S_{\text{tot}} = \sum I(\alpha, \beta)$ and compared on the shared scale $S / S_{\text{tot}} \in [0, 2 \times 10^{-4}]$ at $r_{\text{obs}} = 1000\,r_g$, $\vartheta = 60^\circ$, $\alpha, \beta \in [-15, 15]\,r_g$ ($128 \times 128$):
+
+| Test | Spin $a$ | $l_0$ | $h$ | $\alpha$ | $A$ | Verified $S_{\text{tot}}$ (Jy) | Physical Regime Isolated |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Test 1** | 0.9 | 0 | 0 | $-3$ | 0 | **1.6499** | Static spherical optically thin cloud; $\alpha = -3$ cancels $\nu^3$, isolating pure Kerr lensing, D-shaped shadow, and $n = 1$ photon ring. |
+| **Test 2** | 0.0 | 1 | 0 | $-2$ | 0 | **1.4431** | Schwarzschild circular shadow ($r = \sqrt{27}\,r_g$) with mild rotation ($j_\nu/\nu^3 \propto g$). |
+| **Test 3** | 0.9 | 1 | $10/3$ | 0 | 0 | **0.4453** | Optically thin thick torus with polar funnels and full $g^3$ Doppler beaming (closest baseline to EHT RIAF models). |
+| **Test 4** | 0.9 | 1 | $10/3$ | 0 | $0.289 \times 10^5$ | **0.2730** | Same torus with moderate self-absorption ($\alpha_\nu > 0$), softening the approaching hotspot and photon ring. |
+| **Test 5** | 0.9 | 1 | $100/3$ | 0 | $0.289 \times 10^6$ | **0.0258** | Geometrically thin, optically thick disc limit with lensed underside wrapping below the shadow. |
+
+### 4.5 Simulating EHT Observational Properties (From Raw GRRT to Synthetic VLBI)
 A raw `rendergeodesics` grid represents infinite angular resolution ($\sim 0.05\,\mu\text{as}$ pixels). Mimicking actual EHT observations requires three concrete steps:
 
 1. **Physical Sky-Angle Scaling ($r_g \to \mu\text{as}$):**
@@ -135,7 +164,7 @@ A raw `rendergeodesics` grid represents infinite angular resolution ($\sim 0.05\
    - The **first visibility null** ($u_1$) directly measures the effective ring diameter;
    - The **visibility floor and Bessel-like ringing at $5\text{--}10\,\text{G}\lambda$** sharply separate a closed black-hole $n = 1$ photon ring from a horizonless naked-singularity core even when $20\,\mu\text{as}$ blurred images look superficially similar!
 
-### 4.5 Actionable Tasks — Pillar 2 (EHT Imaging)
+### 4.6 Actionable Tasks — Pillar 2 (EHT Imaging)
 - [ ] **Task 2.1 (Schwarzschild & Kerr Baseline Validation):** Implement `OpticallyThinTorus` (`is_finite_disc = false`, $\alpha_\nu = 0$, safe `fluid_velocity`) in `src/eht_radiative.jl` and render $a = 0.0$ and $a = 0.998$ at $\vartheta = 17^\circ$ (M87\*) and $\vartheta = 60^\circ$ (Sgr A\*). Verify the Schwarzschild shadow radius ($\approx 5.20\,r_g$) and crisp $n = 1$ photon ring.
 - [ ] **Task 2.2 (EHT Beam-Blurring Pipeline):** Build the angular-scaling ($\theta_g$) and `ImageFiltering.imfilter` Gaussian PSF pipeline producing matched 3-panel strips (**Raw GRRT** | **$20\,\mu\text{as}$ EHT** | **$5\,\mu\text{as}$ Space-VLBI**) on a shared brightness scale.
 - [ ] **Task 2.3 (Superspinning EHT Comparison — Absorbing vs. Transparent $r = 0$):** Render ISCO-matched $a = 0.998$ vs. $a = 1.968$, plus $a = 1.05$ and $a = 1.2$, under both the `4eps` absorbing membrane and the `PolarChart(-r_escape, r_max)` transparent $r < 0$ throat. Quantify central brightness depression (shadow depth: $I_{\text{centre}} / I_{\text{peak}}$) and effective ring diameter.
